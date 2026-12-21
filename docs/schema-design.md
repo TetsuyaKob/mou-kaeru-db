@@ -29,16 +29,49 @@ API側の仕様には未決事項があるため、初期マイグレーショ�
 
 ## 4. ER関係
 
-```text
-users
-  ├──< devices
-  │      └──< refresh_tokens
-  ├──< recipients
-  │      └──< default_recipients >──┘
-  ├──< invitations
-  └──< in_app_notifications
+```mermaid
+erDiagram
+    USERS {
+        UUID id PK
+    }
+    DEVICES {
+        UUID id PK
+        UUID user_id FK
+    }
+    REFRESH_TOKENS {
+        UUID id PK
+        UUID user_id FK
+        UUID device_id FK
+        UUID rotated_to_token_id FK
+    }
+    RECIPIENTS {
+        UUID id PK
+        UUID user_id FK
+    }
+    DEFAULT_RECIPIENTS {
+        UUID user_id PK, FK
+        UUID recipient_id PK, FK
+    }
+    INVITATIONS {
+        UUID id PK
+        UUID user_id FK
+    }
+    IN_APP_NOTIFICATIONS {
+        UUID id PK
+        UUID user_id FK
+    }
+    WEBHOOK_EVENTS {
+        TEXT event_id PK
+    }
 
-webhook_events（他テーブルへの外部キーなし）
+    USERS ||--o{ DEVICES : owns
+    DEVICES ||--o{ REFRESH_TOKENS : has
+    REFRESH_TOKENS o|--o{ REFRESH_TOKENS : rotates_to
+    USERS ||--o{ RECIPIENTS : has
+    USERS ||--o{ DEFAULT_RECIPIENTS : configures
+    RECIPIENTS ||--o{ DEFAULT_RECIPIENTS : selected_as
+    USERS ||--o{ INVITATIONS : creates
+    USERS ||--o{ IN_APP_NOTIFICATIONS : receives
 ```
 
 `refresh_tokens` は利用者と端末の組み合わせを外部キーで参照します。ローテーション先も同一利用者・同一端末のトークンに限定します。デフォルト通知先は、同じ利用者に属する通知先のみ登録できます。

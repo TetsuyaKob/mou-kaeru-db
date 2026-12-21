@@ -7,7 +7,7 @@ group = "io.github.tetsuyakob"
 version = providers.gradleProperty("version").getOrElse("0.1.0-SNAPSHOT")
 
 tasks.register<Jar>("jar") {
-    archiveBaseName.set("mou-kaeru-db-migrations")
+    archiveBaseName.set("mou-kaeru-db")
     from("src/main/resources")
 }
 
@@ -19,7 +19,7 @@ publishing {
     publications {
         create<MavenPublication>("migrations") {
             artifact(tasks.named("jar"))
-            artifactId = "mou-kaeru-db-migrations"
+            artifactId = "mou-kaeru-db"
         }
     }
     repositories {
