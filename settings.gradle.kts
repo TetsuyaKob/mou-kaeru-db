@@ -1,1 +1,1 @@
-rootProject.name = "mou-kaeru-db-migrations"
+rootProject.name = "mou-kaeru-db"

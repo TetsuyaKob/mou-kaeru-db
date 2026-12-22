@@ -36,7 +36,7 @@ V2__create_devices.sql
 パッケージ座標は次のとおりです。
 
 ```text
-io.github.tetsuyakob:mou-kaeru-db-migrations:<version>
+io.github.tetsuyakob:mou-kaeru-db:<version>
 ```
 
 パッケージ書き込み権限のあるトークンを環境変数に設定して公開します。
