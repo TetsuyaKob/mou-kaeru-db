@@ -3,7 +3,6 @@ name: Database migrations
 on:
   push:
     branches:
-      - develop
       - main
     paths:
       - "src/main/resources/db/migration/**"
@@ -25,7 +24,7 @@ jobs:
   migrate-neon:
     runs-on: ubuntu-latest
     environment:
-      name: ${{ github.ref_name == 'main' && 'production' || 'development' }}
+      name: production
 
     steps:
       - name: Checkout
