@@ -6,7 +6,8 @@
 
 - テーブル定義をFlywayマイグレーションとして管理します。
 - マイグレーションを含むJARをGitHub PackagesへMavenパッケージとして公開します。
-- APIリポジトリは公開JARを依存関係に追加し、Flywayで接続先DBへマイグレーションを適用します。
+- `main`へのマイグレーション変更は承認後に本番Neonへ適用します。
+- APIリポジトリは公開JARをローカル開発・テスト用の依存関係として読み込み、Embedded PostgreSQLへFlywayで適用します。本番DBのマイグレーションはこのリポジトリのGitHub Actionsが担当します。
 
 このJARはPostgreSQLサーバーやデータベースインスタンスを起動しません。APIのローカル開発時に使い捨てPostgreSQLを起動する仕組みは、APIリポジトリ側で開発専用依存関係として管理し、本番実行には含めない想定です。
 
@@ -29,7 +30,7 @@ V2__create_devices.sql
 .\gradlew.bat clean jar
 ```
 
-生成されるJARには `db/migration` 以下のSQLが含まれます。Flyway本体とPostgreSQLへの接続設定はAPI側で用意します。
+生成されるJARには `db/migration` 以下のSQLが含まれます。NeonへのマイグレーションはGitHub ActionsからFlyway CLIの公式コンテナを使って実行し、GradleはJARのビルド・公開に使用します。
 
 ## GitHub Packagesへの公開
 
@@ -48,6 +49,13 @@ $env:GITHUB_TOKEN = "<GitHubトークン>"
 ```
 
 スキーマ変更ごとに新しいバージョンを発行し、公開済みのバージョンは再利用しないでください。
+GitHub Actionsは`develop`へのプッシュ時に `dev-YYYYMMDD-<run_id>-<run_attempt>` を、`v*.*.*`形式のリリースタグ時にタグ名から`v`を除いたバージョンを公開します（例: `dev-20261228-123456-1`、`1.2.0`）。
+
+## GitHub Actionsの設定
+
+`.github/workflows/database-migrations.yml`は、`develop`への対象ファイルのプッシュ時とリリースタグ`v*.*.*`のプッシュ時にJARをGitHub Packagesへ公開します。Neonデータベースが未作成のため、Flywayマイグレーションのジョブは一時的に無効化しています。
+
+公開JARをAPIリポジトリから取得できるよう、GitHub PackagesでAPIリポジトリにread権限を付与するか、パッケージを公開設定にしてください。Neonを用意してマイグレーションを再有効化する際は、GitHubリポジトリの **Settings → Environments** で`development`と`production`を作成し、各環境に`FLYWAY_URL`、`FLYWAY_USER`、`FLYWAY_PASSWORD`を設定してください。`FLYWAY_URL`には`sslmode=verify-full`を使用し、`production`環境にはRequired reviewersを設定してください。
 
 ## スキーマ設計上の確認事項
 

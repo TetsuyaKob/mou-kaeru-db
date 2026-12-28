@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "io.github.tetsuyakob"
-version = providers.gradleProperty("version").getOrElse("0.1.0-SNAPSHOT")
+version = providers.gradleProperty("version").getOrElse("dev-SNAPSHOT")
 
 tasks.register<Jar>("jar") {
     archiveBaseName.set("mou-kaeru-db")
