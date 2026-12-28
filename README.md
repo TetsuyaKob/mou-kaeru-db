@@ -49,19 +49,13 @@ $env:GITHUB_TOKEN = "<GitHubトークン>"
 ```
 
 スキーマ変更ごとに新しいバージョンを発行し、公開済みのバージョンは再利用しないでください。
-GitHub Actionsはブランチ名、短縮コミットSHA、実行IDを含む一意なバージョンを公開します（例: `0.1.0-main.abcdef0.123456789.1`）。
+GitHub Actionsは`develop`へのプッシュ時に `dev-YYYYMMDD-<run_id>-<run_attempt>` を、`v*.*.*`形式のリリースタグ時にタグ名から`v`を除いたバージョンを公開します（例: `dev-20261228-123456-1`、`1.2.0`）。
 
 ## GitHub Actionsの設定
 
-`.github/workflows/database-migrations.yml`は、`main`のマイグレーション変更時にJARを公開し、対応するNeon環境へFlywayを実行します。
+`.github/workflows/database-migrations.yml`は、`develop`への対象ファイルのプッシュ時とリリースタグ`v*.*.*`のプッシュ時にJARをGitHub Packagesへ公開します。Neonデータベースが未作成のため、Flywayマイグレーションのジョブは一時的に無効化しています。
 
-GitHubリポジトリの **Settings → Environments** で`production`環境を作成し、次のSecretsを設定してください。`FLYWAY_URL`には証明書検証を有効にしたJDBC URL（`sslmode=verify-full`）を使用します。DDL権限を持つ専用のマイグレーション用ユーザーを使い、アプリ実行用ユーザーと分離してください。
-
-| Environment | 適用ブランチ | Secrets |
-|---|---|---|
-| `production` | `main` | `FLYWAY_URL`、`FLYWAY_USER`、`FLYWAY_PASSWORD` |
-
-`production`環境にはRequired reviewersを設定し、本番適用前の承認を必須にしてください。公開JARをAPIリポジトリから取得できるよう、GitHub PackagesでAPIリポジトリにread権限を付与するか、パッケージを公開設定にしてください。
+公開JARをAPIリポジトリから取得できるよう、GitHub PackagesでAPIリポジトリにread権限を付与するか、パッケージを公開設定にしてください。Neonを用意してマイグレーションを再有効化する際は、GitHubリポジトリの **Settings → Environments** で`development`と`production`を作成し、各環境に`FLYWAY_URL`、`FLYWAY_USER`、`FLYWAY_PASSWORD`を設定してください。`FLYWAY_URL`には`sslmode=verify-full`を使用し、`production`環境にはRequired reviewersを設定してください。
 
 ## スキーマ設計上の確認事項
 
